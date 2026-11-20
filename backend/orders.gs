@@ -66,7 +66,12 @@ function nextNumber_(rows, now) {
 
 function createOrder_(p, user) {
   const contacts = readContacts_(p);
-  const requestId = clean_(p.requestId, 64);
+  const rawId = String(p.requestId || '');
+  const requestId = /^[A-Za-z0-9]{16,64}$/.test(rawId) ? rawId : '';
+  if (!user) {
+    rateLimit_('orders_all', 40, 600);
+    rateLimit_('orders_' + contacts.phone.replace(/\D/g, ''), 6, 600);
+  }
   const result = withLock_(function () {
     const ot = table_('orders');
     if (requestId) {
@@ -164,8 +169,16 @@ function getOrderByToken(p) {
   const row = table_('orders').rows.filter(function (r) { return String(r.token) === token; })[0];
   if (!row) throw err_('NOT_FOUND');
   const o = orderView_(row, false);
+  o.phone = maskPhone_(o.phone);
   o.items = itemsOf_(row.number);
   return o;
+}
+
+function maskPhone_(phone) {
+  const d = String(phone || '').replace(/\D/g, '');
+  if (d.length < 6) return '';
+  if (d.length === 11) return '+' + d.charAt(0) + ' ' + d.slice(1, 4) + ' ••• •• ' + d.slice(-2);
+  return d.slice(0, 3) + ' ••• ' + d.slice(-2);
 }
 
 function findOrder_(t, number) {

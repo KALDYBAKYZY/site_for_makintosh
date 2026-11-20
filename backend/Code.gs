@@ -214,10 +214,32 @@ function table_(key) {
   const rows = [];
   values.forEach(function (r, i) {
     const o = { _row: i + 2 };
-    for (const k in idx) o[k] = idx[k] >= 0 ? r[idx[k]] : '';
+    for (const k in idx) {
+      let v = idx[k] >= 0 ? r[idx[k]] : '';
+      if (typeof v === 'string' && v.charAt(0) === "'") v = v.slice(1);
+      o[k] = v;
+    }
     rows.push(o);
   });
   return { sh: sh, idx: idx, rows: rows, width: header.length, key: key };
+}
+
+function safeCell_(v) {
+  if (typeof v !== 'string') return v;
+  return /^[=+\-@\t\r]/.test(v) ? "'" + v : v;
+}
+
+function textKeys_(key) {
+  const out = {};
+  SCHEMA[key].cols.forEach(function (c) { if (c[2] === 't') out[c[0]] = true; });
+  return out;
+}
+
+function rateLimit_(key, max, seconds) {
+  const cache = CacheService.getScriptCache();
+  const n = Number(cache.get('rl_' + key) || 0);
+  if (n >= max) throw err_('TOO_MANY_REQUESTS');
+  cache.put('rl_' + key, String(n + 1), seconds);
 }
 
 function formats_(t) {
@@ -234,11 +256,12 @@ function formats_(t) {
 function appendRows_(t, objs) {
   if (!objs.length) return;
   const fmt = formats_(t);
+  const text = textKeys_(t.key);
   const data = objs.map(function (o) {
     const row = [];
     for (let i = 0; i < t.width; i++) row.push('');
     for (const k in t.idx) {
-      if (t.idx[k] >= 0 && o[k] !== undefined && o[k] !== null) row[t.idx[k]] = o[k];
+      if (t.idx[k] >= 0 && o[k] !== undefined && o[k] !== null) row[t.idx[k]] = text[k] ? safeCell_(String(o[k])) : o[k];
     }
     return row;
   });
@@ -254,8 +277,12 @@ function patch_(t, row, values) {
     if (i < 0 || i === undefined) continue;
     const cell = t.sh.getRange(row._row, i + 1);
     const col = SCHEMA[t.key].cols.filter(function (c) { return c[0] === k; })[0];
-    if (col && col[2] === 't') cell.setNumberFormat('@');
-    cell.setValue(values[k]);
+    if (col && col[2] === 't') {
+      cell.setNumberFormat('@');
+      cell.setValue(safeCell_(String(values[k] === null || values[k] === undefined ? '' : values[k])));
+    } else {
+      cell.setValue(values[k]);
+    }
     row[k] = values[k];
   }
 }

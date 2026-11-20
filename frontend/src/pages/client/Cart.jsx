@@ -99,6 +99,8 @@ export default function Cart() {
         if (fresh) syncWithCatalog(fresh);
         requestId.current = null;
         setStatus({ busy: false, error: t('errCartChanged') });
+      } else if (e.code === 'TOO_MANY_REQUESTS') {
+        setStatus({ busy: false, error: t('errTooMany') });
       } else if (e.code === 'NETWORK') {
         setStatus({ busy: false, error: t('errNetwork') });
       } else if (e.code === 'PHONE_REQUIRED') {
