@@ -3,6 +3,7 @@ export const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 export const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD || 'z1rcsajd';
 
 export const COMPANY = 'ИП Кумисбек';
+export const LEGAL = { name: 'ИП Күмісбек', bin: '070511500073', address: 'Микрорайон Аккент, 41' };
 export const LOW_STOCK = 15;
 
 export const CONTACTS = [
