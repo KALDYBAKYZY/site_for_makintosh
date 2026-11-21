@@ -29,6 +29,7 @@ export default function ProductForm() {
   const [error, setError] = useState('');
   const [saved, setSaved] = useState('');
   const fileRef = useRef(null);
+  const cameraRef = useRef(null);
 
   useEffect(() => {
     if (isNew) return;
@@ -111,12 +112,40 @@ export default function ProductForm() {
               <span style={{ width: 56, height: 56, borderRadius: 18, background: 'var(--lav)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="camera" size={28} color="#7462C4" />
               </span>
-              <b>Сфотографировать или выбрать</b>
+              <b>Выбрать фото</b>
             </>
           )}
           <span className="tiny muted">{isNew ? 'Фото сохранится под нашим артикулом' : `Фото сохранится как ${art}`}</span>
         </button>
-        <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => setFile(e.target.files?.[0] || null)} />
+        <div className="row">
+          <button type="button" className="btn grow" onClick={() => cameraRef.current?.click()}>
+            <Icon name="camera" size={18} /> Сфотографировать
+          </button>
+          <button type="button" className="btn grow" onClick={() => fileRef.current?.click()}>
+            <Icon name="download" size={18} /> Из галереи / файлов
+          </button>
+        </div>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(e) => {
+            setFile(e.target.files?.[0] || null);
+            e.target.value = '';
+          }}
+        />
+        <input
+          ref={cameraRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          hidden
+          onChange={(e) => {
+            setFile(e.target.files?.[0] || null);
+            e.target.value = '';
+          }}
+        />
 
         <div className="card col">
           <label className="field">
