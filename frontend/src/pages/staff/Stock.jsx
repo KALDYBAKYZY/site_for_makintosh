@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLang } from '../../i18n/index.jsx';
 import { staffApi } from '../../api.js';
 import { useStaffCatalog } from '../../hooks/useCatalog.js';
-import { CATEGORY_BY_CODE } from '../../config.js';
+import { useCategories } from '../../store/categories.js';
 import { dateTime } from '../../utils/format.js';
 import { ErrorBox, Photo, Spinner, useToast } from '../../components/ui.jsx';
 import Icon from '../../components/Icon.jsx';
@@ -11,6 +11,7 @@ import Icon from '../../components/Icon.jsx';
 export default function Stock() {
   const { unit } = useLang();
   const { items, lowStock, loading, error, reload, replace } = useStaffCatalog();
+  const { color } = useCategories();
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState('low');
   const [open, setOpen] = useState(null);
@@ -80,7 +81,7 @@ export default function Stock() {
             {list.slice(0, 200).map((p) => (
               <div key={p.art}>
                 <div className="list-row">
-                  <span className="thumb sm" style={{ background: CATEGORY_BY_CODE[p.cat]?.bg }}>
+                  <span className="thumb sm" style={{ background: color(p.cat) }}>
                     <Photo photo={p.photo} cat={p.cat} alt={p.name} width={120} />
                   </span>
                   <Link to={`/staff/products/${p.art}`} className="grow col" style={{ gap: 2, textDecoration: 'none' }}>

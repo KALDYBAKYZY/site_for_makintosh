@@ -46,6 +46,8 @@ function setup() {
     }));
   }
 
+  seedCategories_();
+
   const props = PropertiesService.getScriptProperties();
   Object.keys(PROPS_DEFAULT).forEach(function (k) {
     if (!props.getProperty(k)) props.setProperty(k, PROPS_DEFAULT[k]);
@@ -56,7 +58,7 @@ function setup() {
 
   ss.setActiveSheet(ss.getSheetByName(SCHEMA.products.name));
   clearCatalog_();
-  return 'Готово: ' + table_('products').rows.length + ' товаров, ' + table_('staff').rows.length + ' сотрудников';
+  return 'Готово: ' + table_('products').rows.length + ' товаров, ' + table_('categories').rows.length + ' категорий, ' + table_('staff').rows.length + ' сотрудников';
 }
 
 function testMail() {

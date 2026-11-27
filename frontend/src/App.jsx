@@ -15,6 +15,8 @@ import DayReport from './pages/staff/DayReport.jsx';
 import Products from './pages/staff/Products.jsx';
 import ProductForm from './pages/staff/ProductForm.jsx';
 import Stock from './pages/staff/Stock.jsx';
+import Categories from './pages/staff/Categories.jsx';
+import { loadCategories } from './store/categories.js';
 
 export default function App() {
   const { isStaff } = useAuth();
@@ -24,10 +26,14 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [pathname]);
 
+  useEffect(() => {
+    loadCategories({ staff: isStaff });
+  }, [isStaff]);
+
   const staffPage = (el) => <RequireStaff>{el}</RequireStaff>;
 
   return (
-    <div className={isStaff ? 'with-nav' : ''}>
+    <div className={isStaff && !pathname.startsWith('/order/') ? 'with-nav' : ''}>
       <Header />
       <Routes>
         <Route path="/" element={<Catalog />} />
@@ -43,10 +49,11 @@ export default function App() {
         <Route path="/staff/products/new" element={staffPage(<ProductForm />)} />
         <Route path="/staff/products/:art" element={staffPage(<ProductForm />)} />
         <Route path="/staff/stock" element={staffPage(<Stock />)} />
+        <Route path="/staff/categories" element={staffPage(<Categories />)} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       {!pathname.startsWith('/staff') && <CartBar />}
-      <StaffNav />
+      {!pathname.startsWith('/order/') && <StaffNav />}
     </div>
   );
 }

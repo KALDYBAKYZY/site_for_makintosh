@@ -3,14 +3,15 @@ import { Link, NavLink, Navigate, useLocation } from 'react-router-dom';
 import { useLang } from '../i18n/index.jsx';
 import { useCart } from '../store/cart.jsx';
 import { useAuth } from '../store/auth.jsx';
-import { CATEGORY_BY_CODE } from '../config.js';
+import { useCategories } from '../store/categories.js';
 import { money, num } from '../utils/format.js';
 import { photoUrl } from '../utils/photo.js';
 import Icon from './Icon.jsx';
 
 export function Photo({ photo, cat, alt, width = 600, className = 'ph-in' }) {
   const [failed, setFailed] = useState(false);
-  const bg = CATEGORY_BY_CODE[cat]?.bg || '#E4DDF5';
+  const { color } = useCategories();
+  const bg = color(cat);
   return (
     <span className={className} style={failed ? { background: bg } : undefined}>
       {!failed && photo ? (
@@ -57,7 +58,8 @@ export function ProductCard({ p, staff }) {
   const { t, unit } = useLang();
   const { qtyOf, setQty } = useCart();
   const qty = qtyOf(p.art);
-  const bg = CATEGORY_BY_CODE[p.cat]?.bg || '#E4DDF5';
+  const { color } = useCategories();
+  const bg = color(p.cat);
   const out = !p.inStock && !staff;
   return (
     <article className={'pcard' + (p.inStock ? '' : ' out')}>

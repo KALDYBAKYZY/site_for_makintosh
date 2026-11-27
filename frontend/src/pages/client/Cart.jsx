@@ -5,7 +5,7 @@ import { useCart } from '../../store/cart.jsx';
 import { useAuth } from '../../store/auth.jsx';
 import { api, staffApi } from '../../api.js';
 import { loadCatalog, invalidateCatalog } from '../../hooks/useCatalog.js';
-import { CATEGORY_BY_CODE } from '../../config.js';
+import { useCategories } from '../../store/categories.js';
 import { copyText, money, newId, num } from '../../utils/format.js';
 import { orderLink } from '../../utils/messageText.js';
 import { downloadInvoice } from '../../utils/invoice.js';
@@ -27,6 +27,7 @@ export default function Cart() {
   const { t, unit } = useLang();
   const { items, setQty, clear, summary, syncWithCatalog } = useCart();
   const { isStaff, user } = useAuth();
+  const { color } = useCategories();
   const [form, setForm] = useState(() => ({ address: '', phone: '', shop: '', comment: '', repName: '', repPhone: '', ...loadForm() }));
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState({ busy: false, error: '' });
@@ -177,7 +178,7 @@ export default function Cart() {
           <div className="col" style={{ gap: 10 }}>
             {items.map((x) => (
               <div key={x.art} className="card tight line">
-                <Link to={`/product/${x.art}`} className="thumb" style={{ background: CATEGORY_BY_CODE[x.cat]?.bg || '#E4DDF5' }}>
+                <Link to={`/product/${x.art}`} className="thumb" style={{ background: color(x.cat) }}>
                   <Photo photo={x.photo} cat={x.cat} alt={x.name} width={200} />
                 </Link>
                 <div className="grow col" style={{ gap: 4 }}>

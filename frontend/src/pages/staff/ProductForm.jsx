@@ -3,7 +3,9 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useLang } from '../../i18n/index.jsx';
 import { staffApi } from '../../api.js';
 import { invalidateCatalog } from '../../hooks/useCatalog.js';
-import { CATEGORIES, UNITS } from '../../config.js';
+import { UNITS } from '../../config.js';
+import { loadCategories, useCategories } from '../../store/categories.js';
+import NewCategoryForm from '../../components/CategoryForm.jsx';
 import { photoUrl, uploadPhoto } from '../../utils/photo.js';
 import { Spinner, Switch } from '../../components/ui.jsx';
 import { TopBar } from '../../components/Header.jsx';
@@ -12,6 +14,7 @@ import Icon from '../../components/Icon.jsx';
 const ERR = {
   NAME_REQUIRED: 'Введите наименование',
   BAD_CATEGORY: 'Выберите категорию',
+  CATEGORY_HIDDEN: 'Эта категория скрыта. Покажите её на странице «Категории» или выберите другую.',
   BAD_PRICE: 'Цена должна быть больше нуля',
   CLOUDINARY_NOT_SET: 'Не настроен Cloudinary на сервере (ключи в Script properties). Товар сохранён без нового фото.'
 };
@@ -21,6 +24,9 @@ export default function ProductForm() {
   const isNew = !art;
   const navigate = useNavigate();
   const { catName, unit } = useLang();
+  const { all: categories } = useCategories();
+  const [newCat, setNewCat] = useState(false);
+  const [origCat, setOrigCat] = useState('');
   const [form, setForm] = useState({ name: '', sup: '', cat: '', price: '', unit: 'шт.', stock: '', hidden: false, photo: '' });
   const [loaded, setLoaded] = useState(isNew);
   const [file, setFile] = useState(null);
@@ -32,11 +38,16 @@ export default function ProductForm() {
   const cameraRef = useRef(null);
 
   useEffect(() => {
+    loadCategories({ staff: true });
+  }, []);
+
+  useEffect(() => {
     if (isNew) return;
     staffApi('staffCatalog')
       .then((d) => {
         const p = d.items.find((x) => x.art === art);
         if (!p) throw Object.assign(new Error('Товар не найден'), { code: 'NOT_FOUND' });
+        setOrigCat(p.cat);
         setForm({ name: p.name, sup: p.sup, cat: p.cat, price: String(p.price), unit: p.unit, stock: p.stock === null ? '' : String(p.stock), hidden: p.hidden, photo: p.photo });
         setLoaded(true);
       })
@@ -159,23 +170,41 @@ export default function ProductForm() {
           <div className="field">
             Категория
             <div className="row wrap" style={{ gap: 6 }}>
-              {CATEGORIES.map((c) => (
-                <button
-                  key={c.code}
-                  type="button"
-                  className="chip"
-                  disabled={!isNew}
-                  style={{ background: c.bg, border: form.cat === c.code ? '2px solid var(--violet)' : '2px solid transparent', opacity: !isNew && form.cat !== c.code ? 0.4 : 1 }}
-                  onClick={() => setForm((f) => ({ ...f, cat: c.code }))}
-                >
-                  <span className="mono tiny" style={{ color: 'var(--violet-text)' }}>
-                    {c.code}
-                  </span>
-                  {catName(c.code, true)}
+              {categories
+                .filter((c) => !c.hidden || c.code === form.cat)
+                .map((c) => (
+                  <button
+                    key={c.code}
+                    type="button"
+                    className="chip"
+                    aria-pressed={form.cat === c.code}
+                    style={{ background: c.color, border: form.cat === c.code ? '2px solid var(--violet)' : '2px solid transparent' }}
+                    onClick={() => setForm((f) => ({ ...f, cat: c.code }))}
+                  >
+                    <span className="mono tiny" style={{ color: 'var(--violet-text)' }}>
+                      {c.code}
+                    </span>
+                    {catName(c.code)}
+                  </button>
+                ))}
+              {!newCat && (
+                <button type="button" className="chip" style={{ border: '2px dashed var(--lav-2)', background: '#fff' }} onClick={() => setNewCat(true)}>
+                  <Icon name="plus" size={16} /> Новая категория
                 </button>
-              ))}
+              )}
             </div>
-            {!isNew && <span className="hint">Категорию нельзя менять: от неё зависит артикул.</span>}
+            {newCat && (
+              <NewCategoryForm
+                onCreated={(c) => {
+                  setForm((f) => ({ ...f, cat: c.code }));
+                  setNewCat(false);
+                }}
+                onCancel={() => setNewCat(false)}
+              />
+            )}
+            {!isNew && form.cat !== origCat && origCat && (
+              <span className="hint">Товар перейдёт в «{catName(form.cat)}», артикул останется {art}.</span>
+            )}
           </div>
           <div className="row" style={{ background: 'var(--lav)', borderRadius: 14, padding: '12px 14px', justifyContent: 'space-between' }}>
             <span className="small bold">Наш артикул</span>

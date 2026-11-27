@@ -3,13 +3,14 @@ import { Link } from 'react-router-dom';
 import { useLang } from '../../i18n/index.jsx';
 import { staffApi } from '../../api.js';
 import { useStaffCatalog } from '../../hooks/useCatalog.js';
-import { CATEGORIES, CATEGORY_BY_CODE } from '../../config.js';
+import { useCategories } from '../../store/categories.js';
 import { money } from '../../utils/format.js';
 import { ErrorBox, Photo, Spinner, Switch } from '../../components/ui.jsx';
 import Icon from '../../components/Icon.jsx';
 
 export default function Products() {
   const { catName, unit } = useLang();
+  const { all: categories, color } = useCategories();
   const { items, loading, error, reload, replace } = useStaffCatalog();
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
@@ -44,9 +45,14 @@ export default function Products() {
       <div className="col">
         <div className="row between">
           <h1>Товары</h1>
-          <Link to="/staff/products/new" className="btn primary small">
-            <Icon name="plus" size={18} /> Добавить
-          </Link>
+          <div className="row" style={{ gap: 8 }}>
+            <Link to="/staff/categories" className="btn small">
+              <Icon name="grid" size={18} /> Категории
+            </Link>
+            <Link to="/staff/products/new" className="btn primary small">
+              <Icon name="plus" size={18} /> Добавить
+            </Link>
+          </div>
         </div>
         <label className="search">
           <Icon name="search" color="#5B5470" />
@@ -56,9 +62,9 @@ export default function Products() {
           <button className={'chip' + (!cat ? ' on' : '')} onClick={() => setCat('')}>
             Все
           </button>
-          {CATEGORIES.map((c) => (
-            <button key={c.code} className={'chip' + (cat === c.code ? ' on' : '')} style={cat === c.code ? undefined : { background: c.bg }} onClick={() => setCat(c.code)}>
-              {c.code} · {catName(c.code, true)}
+          {categories.map((c) => (
+            <button key={c.code} className={'chip' + (cat === c.code ? ' on' : '')} style={cat === c.code ? undefined : { background: c.color, opacity: c.hidden ? 0.55 : 1 }} onClick={() => setCat(c.code)}>
+              {c.code} · {catName(c.code)}
             </button>
           ))}
         </div>
@@ -73,7 +79,7 @@ export default function Products() {
           <div className="card">
             {list.slice(0, 300).map((p) => (
               <div key={p.art} className="list-row" style={p.hidden ? { opacity: 0.55 } : undefined}>
-                <span className="thumb sm" style={{ background: CATEGORY_BY_CODE[p.cat]?.bg }}>
+                <span className="thumb sm" style={{ background: color(p.cat) }}>
                   <Photo photo={p.photo} cat={p.cat} alt={p.name} width={120} />
                 </span>
                 <Link to={`/staff/products/${p.art}`} className="grow col" style={{ gap: 2, textDecoration: 'none' }}>

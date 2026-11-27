@@ -11,20 +11,19 @@ export const CONTACTS = [
   { name: 'Мырзахан', phone: '+7 705 884 43 60', wa: '77058844360' }
 ];
 
-export const CATEGORIES = [
-  { code: 'DL', ru: 'Куклы и сюжетные наборы', kz: 'Қуыршақтар және сюжетті жиынтықтар', shortRu: 'Куклы', shortKz: 'Қуыршақтар', bg: '#FBE3E8' },
-  { code: 'CR', ru: 'Машинки и транспорт', kz: 'Көліктер мен техника', shortRu: 'Машинки', shortKz: 'Көліктер', bg: '#DFF3F8' },
-  { code: 'RB', ru: 'Роботы, бластеры и наборы', kz: 'Роботтар, бластерлер және жиынтықтар', shortRu: 'Роботы', shortKz: 'Роботтар', bg: '#E4DDF5' },
-  { code: 'SQ', ru: 'Сквиши, слаймы и песок', kz: 'Сквиштер, слаймдар және құм', shortRu: 'Сквиши', shortKz: 'Сквиштер', bg: '#E3F5E1' },
-  { code: 'RZ', ru: 'Развивающие игрушки', kz: 'Дамытушы ойыншықтар', shortRu: 'Развивающие', shortKz: 'Дамытушы', bg: '#FDEBD3' },
-  { code: 'KN', ru: 'Конструкторы', kz: 'Конструкторлар', shortRu: 'Конструкторы', shortKz: 'Конструкторлар', bg: '#FFF3C9' },
-  { code: 'NG', ru: 'Настольные игры', kz: 'Үстел ойындары', shortRu: 'Настольные', shortKz: 'Үстел ойындары', bg: '#E1E8FA' },
-  { code: 'BB', ru: 'Игрушки для малышей', kz: 'Сәбилерге арналған ойыншықтар', shortRu: 'Малыши', shortKz: 'Сәбилерге', bg: '#DDF2EC' },
-  { code: 'PL', ru: 'Мягкие игрушки и фигурки', kz: 'Жұмсақ ойыншықтар мен фигуралар', shortRu: 'Мягкие', shortKz: 'Жұмсақ', bg: '#F9E1F0' },
-  { code: 'BL', ru: 'Мячи, ледянки и брелоки', kz: 'Доптар, шаналар және брелоктар', shortRu: 'Мячи', shortKz: 'Доптар', bg: '#F1ECE4' }
+export const FALLBACK_CATEGORIES = [
+  { code: 'DL', name: 'Куклы и сюжетные наборы', nameKz: 'Қуыршақтар және сюжетті жиынтықтар', color: '#FBE3E8', order: 1 },
+  { code: 'CR', name: 'Машинки и транспорт', nameKz: 'Көліктер мен техника', color: '#DFF3F8', order: 2 },
+  { code: 'RB', name: 'Роботы, бластеры и наборы', nameKz: 'Роботтар, бластерлер және жиынтықтар', color: '#E4DDF5', order: 3 },
+  { code: 'SQ', name: 'Сквиши, слаймы и песок', nameKz: 'Сквиштер, слаймдар және құм', color: '#E3F5E1', order: 4 },
+  { code: 'RZ', name: 'Развивающие игрушки', nameKz: 'Дамытушы ойыншықтар', color: '#FDEBD3', order: 5 },
+  { code: 'KN', name: 'Конструкторы', nameKz: 'Конструкторлар', color: '#FFF3C9', order: 6 },
+  { code: 'NG', name: 'Настольные игры', nameKz: 'Үстел ойындары', color: '#E1E8FA', order: 7 },
+  { code: 'BB', name: 'Игрушки для малышей', nameKz: 'Сәбилерге арналған ойыншықтар', color: '#DDF2EC', order: 8 },
+  { code: 'PL', name: 'Мягкие игрушки и фигурки', nameKz: 'Жұмсақ ойыншықтар мен фигуралар', color: '#F9E1F0', order: 9 },
+  { code: 'BL', name: 'Мячи, ледянки и брелоки', nameKz: 'Доптар, шаналар және брелоктар', color: '#F1ECE4', order: 10 }
 ];
 
-export const CATEGORY_BY_CODE = Object.fromEntries(CATEGORIES.map((c) => [c.code, c]));
 
 export const UNITS = ['шт.', 'набор', 'упак.'];
 

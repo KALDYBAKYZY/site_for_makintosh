@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import ru from './ru.js';
 import kz from './kz.js';
-import { CATEGORY_BY_CODE } from '../config.js';
+import { useCategories } from '../store/categories.js';
 
 const DICTS = { ru, kz };
 const LangContext = createContext(null);
@@ -31,14 +31,14 @@ export function LangProvider({ children }) {
     [lang]
   );
 
+  const { byCode } = useCategories();
   const catName = useCallback(
-    (code, short) => {
-      const c = CATEGORY_BY_CODE[code];
+    (code) => {
+      const c = byCode[code];
       if (!c) return code;
-      if (short) return lang === 'kz' ? c.shortKz : c.shortRu;
-      return lang === 'kz' ? c.kz : c.ru;
+      return lang === 'kz' && c.nameKz ? c.nameKz : c.name;
     },
-    [lang]
+    [lang, byCode]
   );
 
   const unit = useCallback((u) => t('unit_' + String(u || 'шт.').replace('.', '')), [t]);

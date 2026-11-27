@@ -4,7 +4,7 @@ import { useLang } from '../../i18n/index.jsx';
 import { useCart } from '../../store/cart.jsx';
 import { useAuth } from '../../store/auth.jsx';
 import { useCatalog } from '../../hooks/useCatalog.js';
-import { CATEGORY_BY_CODE } from '../../config.js';
+import { useCategories } from '../../store/categories.js';
 import { money } from '../../utils/format.js';
 import { ErrorBox, Photo, QtyStepper, Spinner } from '../../components/ui.jsx';
 import { TopBar } from '../../components/Header.jsx';
@@ -16,6 +16,7 @@ export default function Product() {
   const { isStaff } = useAuth();
   const { items, loading, error, reload } = useCatalog();
   const { qtyOf, setQty, summary } = useCart();
+  const { color } = useCategories();
   const p = items.find((x) => x.art === art);
 
   const similar = useMemo(() => {
@@ -48,7 +49,7 @@ export default function Product() {
     );
 
   const qty = qtyOf(p.art);
-  const bg = CATEGORY_BY_CODE[p.cat]?.bg;
+  const bg = color(p.cat);
   const canBuy = p.inStock || isStaff;
 
   return (
@@ -118,7 +119,7 @@ export default function Product() {
           <div className="grid">
             {similar.map((s) => (
               <Link key={s.art} to={`/product/${s.art}`} className="pcard" style={{ textDecoration: 'none' }}>
-                <span className="ph" style={{ background: CATEGORY_BY_CODE[s.cat]?.bg }}>
+                <span className="ph" style={{ background: color(s.cat) }}>
                   <Photo photo={s.photo} cat={s.cat} alt={s.name} width={300} />
                 </span>
                 <span className="body">

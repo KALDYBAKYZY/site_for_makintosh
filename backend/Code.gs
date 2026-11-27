@@ -1,6 +1,5 @@
 const TZ = 'Asia/Almaty';
 const LOW_STOCK = 15;
-const CATS = ['DL', 'CR', 'RB', 'SQ', 'RZ', 'KN', 'NG', 'BB', 'PL', 'BL'];
 const UNITS = ['шт.', 'набор', 'упак.'];
 
 const STATUS = { new: 'Новый', assembled: 'Собран', delivered: 'Доставлен и оплачен', cancelled: 'Отменён' };
@@ -82,6 +81,18 @@ const SCHEMA = {
       ['active', 'Активен', 't']
     ]
   },
+  categories: {
+    name: 'Категории',
+    cols: [
+      ['code', 'Код', 't'],
+      ['name', 'Название', 't'],
+      ['nameKz', 'Название KZ', 't'],
+      ['color', 'Цвет', 't'],
+      ['order', 'Порядок', 'n'],
+      ['hidden', 'Скрыта', 't'],
+      ['createdAt', 'Создана', 'd']
+    ]
+  },
   history: {
     name: 'История',
     cols: [
@@ -98,12 +109,17 @@ function routes_() {
   return {
     public: {
       getCatalog: getCatalog,
+      getCategories: getCategories,
       createOrder: createOrder,
       getOrderByToken: getOrderByToken
     },
     staff: {
       me: me,
       staffCatalog: staffCatalog,
+      staffCategories: staffCategories,
+      saveCategory: saveCategory,
+      setCategoryHidden: setCategoryHidden,
+      moveCategory: moveCategory,
       createStaffOrder: createStaffOrder,
       listOrders: listOrders,
       getOrder: getOrder,

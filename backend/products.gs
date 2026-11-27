@@ -83,7 +83,9 @@ function saveProduct(p, user) {
   const price = Math.round(num_(p.price));
   const unit = UNITS.indexOf(p.unit) >= 0 ? p.unit : 'шт.';
   if (!name) throw err_('NAME_REQUIRED');
-  if (CATS.indexOf(cat) < 0) throw err_('BAD_CATEGORY');
+  const category = categoriesAll_().filter(function (c) { return c.code === cat; })[0];
+  if (!category) throw err_('BAD_CATEGORY');
+  if (category.hidden && !p.art) throw err_('CATEGORY_HIDDEN');
   if (!(price > 0)) throw err_('BAD_PRICE');
   return withLock_(function () {
     const t = table_('products');
@@ -102,6 +104,7 @@ function saveProduct(p, user) {
       if (before.price !== product.price) changes.push('цена ' + before.price + ' → ' + product.price);
       if (before.name !== product.name) changes.push('название');
       if (before.photo !== product.photo) changes.push('фото');
+      if (before.cat !== product.cat) changes.push('категория ' + before.cat + ' → ' + product.cat);
       log_(user, 'Изменён товар', product.art, changes.join(', '));
     } else {
       const art = nextArt_(t.rows, cat);

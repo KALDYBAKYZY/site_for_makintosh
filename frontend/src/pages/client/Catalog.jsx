@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useLang } from '../../i18n/index.jsx';
 import { useAuth } from '../../store/auth.jsx';
 import { useCatalog } from '../../hooks/useCatalog.js';
-import { CATEGORIES } from '../../config.js';
+import { useCategories } from '../../store/categories.js';
 import { ErrorBox, ProductCard, Spinner, Switch } from '../../components/ui.jsx';
 import Icon from '../../components/Icon.jsx';
 
@@ -17,6 +17,7 @@ export default function Catalog() {
   const { t, catName } = useLang();
   const { isStaff } = useAuth();
   const { items, loading, error, reload } = useCatalog();
+  const { visible: categories } = useCategories();
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState(params.get('q') || '');
   const [showPrice, setShowPrice] = useState(false);
@@ -122,16 +123,16 @@ export default function Catalog() {
           <button className={'chip' + (!cat ? ' on' : '')} onClick={() => setParam('cat', '')} role="tab" aria-selected={!cat}>
             {t('all')} <span className="n">{items.length}</span>
           </button>
-          {CATEGORIES.map((c) => (
+          {categories.filter((c) => counts[c.code] || cat === c.code).map((c) => (
             <button
               key={c.code}
               className={'chip' + (cat === c.code ? ' on' : '')}
-              style={cat === c.code ? undefined : { background: c.bg }}
+              style={cat === c.code ? undefined : { background: c.color }}
               onClick={() => setParam('cat', cat === c.code ? '' : c.code)}
               role="tab"
               aria-selected={cat === c.code}
             >
-              {catName(c.code, true)} <span className="n">{counts[c.code] || 0}</span>
+              {catName(c.code)} <span className="n">{counts[c.code] || 0}</span>
             </button>
           ))}
         </div>
